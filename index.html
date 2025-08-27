@@ -1,1 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snake Game</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #42a5f5, #1e88e5, #0d47a1); /* Shades of blue */
+            background-size: 400% 400%;
+            animation: gradientAnimation 10s ease infinite;
+            overflow: hidden;
+        }
+
+        @keyframes gradientAnimation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        #game-container {
+            position: relative;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        canvas {
+            border: 5px solid #fff;
+            background-color: #000;
+        }
+
+        h1 {
+            font-size: 48px;
+            color: #fff;
+            text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.7);
+            margin: 0;
+        }
+
+        p {
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+            margin-top: 10px;
+        }
+
+        /* Center the game container */
+        #game-container {
+            position: relative;
+            text-align: center;
+            margin-top: 50px;
+        }
+
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <h1>Snake Game</h1>
+        <canvas id="gameCanvas" width="400" height="400"></canvas>
+        <p>Use Arrow keys to control the snake!</p>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scale = 20; // Size of each block
+        const rows = canvas.height / scale;
+        const columns = canvas.width / scale;
+
+        let snake, food, direction, gameInterval;
+
+        // Snake object
+        function createSnake() {
+            let length = 4;
+            snake = [];
+            for (let i = length - 1; i >= 0; i--) {
+                snake.push({ x: i, y: 0 });
+            }
+        }
+
+        // Food object
+        function createFood() {
+            let x = Math.floor(Math.random() * columns);
+            let y = Math.floor(Math.random() * rows);
+            food = { x, y };
+        }
+
+        // Initialize game
+        function initializeGame() {
+            createSnake();
+            createFood();
+            direction = 'RIGHT';
+            clearInterval(gameInterval);
+            gameInterval = setInterval(gameLoop, 100); // Update every 100ms
+        }
+
+        // Game loop
+        function gameLoop() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height); // Clear canvas
+            moveSnake();
+            if (checkCollision()) {
+                initializeGame();
+                return;
+            }
+            drawSnake();
+            drawFood();
+            checkFoodCollision();
+        }
+
+        // Move snake based on direction
+        function moveSnake() {
+            let head = { ...snake[0] };
+
+            if (direction === 'RIGHT') head.x++;
+            if (direction === 'LEFT') head.x--;
+            if (direction === 'UP') head.y--;
+            if (direction === 'DOWN') head.y++;
+
+            snake.unshift(head); // Add new head to snake
+
+            // Remove tail
+            snake.pop();
+        }
+
+        // Draw snake
+        function drawSnake() {
+            ctx.fillStyle = 'lime';
+            for (let i = 0; i < snake.length; i++) {
+                ctx.fillRect(snake[i].x * scale, snake[i].y * scale, scale, scale);
+            }
+        }
+
+        // Draw food
+        function drawFood() {
+            ctx.fillStyle = 'red';
+            ctx.fillRect(food.x * scale, food.y * scale, scale, scale);
+        }
+
+        // Check if snake eats food
+        function checkFoodCollision() {
+            if (snake[0].x === food.x && snake[0].y === food.y) {
+                snake.push({}); // Grow snake
+                createFood(); // Create new food
+            }
+        }
+
+        // Check if snake hits wall or itself
+        function checkCollision() {
+            if (
+                snake[0].x < 0 || snake[0].x >= columns ||
+                snake[0].y < 0 || snake[0].y >= rows
+            ) {
+                return true;
+            }
+
+            for (let i = 1; i < snake.length; i++) {
+                if (snake[i].x === snake[0].x && snake[i].y === snake[0].y) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        // Change snake direction based on key press
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowUp' && direction !== 'DOWN') direction = 'UP';
+            if (e.key === 'ArrowDown' && direction !== 'UP') direction = 'DOWN';
+            if (e.key === 'ArrowLeft' && direction !== 'RIGHT') direction = 'LEFT';
+            if (e.key === 'ArrowRight' && direction !== 'LEFT') direction = 'RIGHT';
+        });
+
+        // Start the game
+        initializeGame();
+    </script>
+</body>
+</html>
 
